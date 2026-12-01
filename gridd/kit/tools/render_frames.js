@@ -14,6 +14,7 @@ const path = require('path'), fs = require('fs');
     page.on('pageerror', e => console.log('PAGEERROR', e.message));
     await page.goto('file://' + path.resolve(html) + '?t=0&noui=1');
     await page.waitForFunction(() => window.GRIDD && window.GRIDD.ready === true, null, { timeout: 30000 });
+    await page.waitForTimeout(400);                  // que termine de desvanecerse la botonera (transición CSS de 0,18 s)
     return { browser, page };
   };
   await Promise.all(Array.from({ length: N }, async (_, w) => {

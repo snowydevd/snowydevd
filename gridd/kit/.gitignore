@@ -1,6 +1,7 @@
 out/
 vo/
 vo_meme/
+vo_res/
 *.mp4
 *.wav
 *.mp3
