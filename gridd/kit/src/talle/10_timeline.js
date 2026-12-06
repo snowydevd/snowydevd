@@ -4,7 +4,7 @@
    Formato: «Querido Papá Noel, soy talle…» (tendencia de diciembre: le decís tu «talle» y el talle es lo que querés).
    Versión car spotter, sin voz: todo el chiste está en los carteles.
      · Pide TURBO, LLANTAS 18, BAJADO (y se baja él) y… AUTO (no tiene).
-     · 25 de diciembre: le llega un autito talle 1:64.
+     · 25 de diciembre: le llega un autito de juguete.
      · Último pedido: no perderse ninguna juntada → eso sí está en Gridd.
    SEGS = tramos en orden: [nombre, duración]. T.nombre = cuándo empieza · D.nombre = cuánto dura.
    ══════════════════════════════════════════════════════════════════════════════════════ */
@@ -16,7 +16,7 @@ const SEGS = [
   ['t3',     2.20],                                  // BAJADO (y se baja él)
   ['t4',     2.80],                                  // AUTO. (todavía no tengo)
   ['xmas',   1.00],                                  // 25 DE DICIEMBRE
-  ['regalo', 4.20],                                  // cae el regalo · autito talle 1:64
+  ['regalo', 4.20],                                  // cae el regalo · un autito de juguete
   ['ultimo', 3.20],                                  // ÚLTIMO PEDIDO: NO PERDERME NINGUNA JUNTADA
   ['fin',    5.20],                                  // ESA ES FÁCIL · GR|DD · DESCARGÁ LA APP
 ];
@@ -33,7 +33,7 @@ const K_ = {
   low: T.t3 + 0.55,                                                       // «BAJADO»: se baja él
   auto: T.t4 + 0.05, noCar: T.t4 + 1.15,                                  // cae la etiqueta AUTO · «(TODAVÍA NO TENGO)»
   box: T.regalo + 0.10, land: T.regalo + 0.55, open: T.regalo + 1.25, lift: T.regalo + 1.45,
-  zoom: T.regalo + 1.85, tiny: T.regalo + 2.15, zoomOut: T.regalo + 3.85,  // zoom al autito · etiqueta TALLE 1:64
+  zoom: T.regalo + 1.85, tiny: T.regalo + 2.15, zoomOut: T.regalo + 3.85,  // zoom al autito · etiqueta DE JUGUETE
   last: T.ultimo + 0.10, last2: T.ultimo + 0.40, tag5: T.ultimo + 0.80,  // ÚLTIMO PEDIDO · SOY TALLE… · la etiqueta amarilla
 };
 const TE = () => ({ a: T.fin + 0.18, small: T.fin + 0.85, tB: T.fin + 1.4, t0: T.fin + 1.75, tC: T.fin + 2.3, tU: T.fin + 2.85 });   // cierre  [SFX]

@@ -11,7 +11,7 @@ const VA = [   // car spotter: [palabra, inicio, fin]
   ['Querido', 0.069, 0.32], ['Papá', 0.4, 0.6], ['Noel:', 0.64, 1.16], ['soy', 1.36, 1.6], ['talle…', 1.68, 2.4], ['¡turbo!', 2.56, 3.08],
   ['¡Llantas', 3.867, 4.24], ['18!', 4.36, 5.04], ['Bajado.', 5.907, 6.48], ['Y…', 7.92, 8.213], ['auto.', 8.347, 8.56],
   ['Todavía', 10.56, 10.88], ['no', 10.96, 11.04], ['tengo.', 11.12, 11.6], ['¡Llegó!', 12.56, 13.08], ['¡Llegó!', 13.2, 13.7],
-  ['Talle', 14.547, 14.8], ['uno', 14.96, 15.04], ['sesenta', 15.12, 15.52], ['y', 15.6, 15.68], ['cuatro.', 15.72, 16.2],
+  ['Uno', 14.55, 14.87], ['de', 15.03, 15.11], ['juguete.', 15.19, 16.31],      // (frase regenerada aparte y empalmada en 14,31 s)
   ['(suspiro)', 16.88, 17.52], ['Bueno,', 17.56, 17.787], ['Papá', 17.813, 18.0], ['Noel.', 18.04, 18.4], ['Último', 18.72, 19.04], ['pedido:', 19.24, 20.0],
   ['soy', 20.08, 20.2], ['talle…', 20.24, 20.8], ['no', 21.2, 21.28], ['perderme', 21.36, 21.84], ['ninguna', 21.92, 22.4], ['juntada.', 22.48, 23.2],
 ];
@@ -27,8 +27,8 @@ const VO = {                                         // las frases (tecla B); si
   a1: { t: va(0), d: va(5) + 0.5 - va(0), say: 'Querido Papá Noel: soy talle… ¡turbo!', pages: [] },
   a2: { t: va(6), d: 1.2, say: '¡Llantas 18!', pages: [] }, a3: { t: va(8), d: 0.6, say: 'Bajado.', pages: [] },
   a4: { t: va(9), d: 0.7, say: 'Y… auto.', pages: [] }, a5: { t: va(11), d: 1.05, say: 'Todavía no tengo.', pages: [] },
-  a6: { t: va(14), d: 1.15, say: '¡Llegó! ¡Llegó!', pages: [] }, a7: { t: va(16), d: 1.66, say: 'Talle uno sesenta y cuatro.', pages: [] },
-  a8: { t: va(22), d: 5.65, say: 'Bueno, Papá Noel. Último pedido: soy talle… no perderme ninguna juntada.', pages: [] },
+  a6: { t: va(14), d: 1.15, say: '¡Llegó! ¡Llegó!', pages: [] }, a7: { t: va(16), d: 1.76, say: 'Uno de juguete.', pages: [] },
+  a8: { t: va(20), d: 5.65, say: 'Bueno, Papá Noel. Último pedido: soy talle… no perderme ninguna juntada.', pages: [] },
   b1: { t: SANTA0, d: 7.04, say: 'PAPÁ NOEL: ¡Jo, jo, jo! Esa es fácil: todas las juntadas están en Gridd. Descargá la app.', pages: [] },
 };
 const START = { intro: 0, t1: va(5) - 0.5, t2: va(6) - 0.5, t3: va(8) - 0.5, t4: va(10) - 0.39, xmas: 11.45, regalo: 12.2, ultimo: 17.05, fin: 23.7 };
@@ -47,8 +47,8 @@ const K_ = {
   low: va(8) + 0.05,                                                      // «Bajado»: se baja él
   auto: va(10) - 0.34, noCar: va(11) - 0.06,                              // la etiqueta AUTO cae justo en «auto» · «(TODAVÍA NO TENGO)»
   box: T.regalo + 0.05, land: va(14) - 0.01, open: va(15) + 0.55, lift: va(15) + 0.75,
-  zoom: va(16) - 0.35, tiny: va(16) - 0.05, zoomOut: va(20) + 0.5,        // el regalo llega en «¡Llegó!» · TALLE 1:64
-  last: va(22) - 0.06, last2: va(27) - 0.03, tag5: va(29) - 0.5,          // BUENO. ÚLTIMO PEDIDO: · SOY TALLE… · NO PERDERME NINGUNA JUNTADA
+  zoom: va(16) - 0.35, tiny: va(16) - 0.05, zoomOut: 16.22,               // el regalo llega en «¡Llegó!» · «uno de juguete»
+  last: va(20) - 0.06, last2: va(25) - 0.03, tag5: va(27) - 0.5,          // BUENO. ÚLTIMO PEDIDO: · SOY TALLE… · NO PERDERME NINGUNA JUNTADA
 };
 const TE = () => ({ jo: vb(1) - 0.05, a: vb(4) - 0.06, small: vb(7), words: [7, 8, 9, 10, 11].map(vb), tB: vb(10), t0: vb(12), tC: vb(13), tU: SANTA0 + VB[15][2] + 0.1 });
 

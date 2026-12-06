@@ -123,12 +123,12 @@ function giftBox(c, x, y, s, lid = 0, t = 0) {         // (x, y) = centro de la 
   }
   c.restore();
 }
-function miniTag(c, x, y, rot) {                       // la etiquetita del autito: TALLE 1:64
+function miniTag(c, x, y, rot) {                       // la etiquetita del autito: DE JUGUETE
   c.save(); c.translate(x, y); c.rotate(rot);
   c.strokeStyle = K.k7; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 6); c.stroke();
   c.translate(0, 6); tagShape(c, 74, 92); c.fillStyle = K.k9; c.fill();
   c.fillStyle = BG; c.beginPath(); c.arc(0, 9, 4, 0, TAU); c.fill();
-  c.font = FU(11); c.textAlign = 'center'; tracked(c, 'TALLE', 0, 32, 2, 'center'); c.font = FD(34); c.fillText('1:64', 0, 72);
+  c.textAlign = 'center'; c.font = FD(26); c.fillText('DE', 0, 44); c.font = FD(22); c.fillText('JUGUETE', 0, 70);
   c.restore();
 }
 
@@ -192,7 +192,7 @@ function xmasCard(c, t) {
   line(c, t, 'DE DICIEMBRE', 1290, 110, K.k9, T.xmas + 0.22);
 }
 
-/* ═══ CAPA 3 · el regalo y el autito talle 1:64 ═══ */
+/* ═══ CAPA 3 · el regalo y el autito de juguete ═══ */
 const GIFT = { x: 540, s: 0.9 };
 function giftScene(c, t) {
   groundLine(c);
@@ -209,7 +209,7 @@ function giftScene(c, t) {
     for (let i = 0; i < 7; i++) { const an = -Math.PI / 2 + (i - 3) * 0.2; c.beginPath(); c.moveTo(GIFT.x - 50, boxY - 112); c.lineTo(GIFT.x + Math.cos(an - 0.05) * 620, boxY - 112 + Math.sin(an - 0.05) * 620); c.lineTo(GIFT.x + Math.cos(an + 0.05) * 620, boxY - 112 + Math.sin(an + 0.05) * 620); c.lineTo(GIFT.x + 50, boxY - 112); c.closePath(); c.fill(); }
     c.globalAlpha = a0;
   }
-  // el autito en la mano derecha (y la etiquetita TALLE 1:64)
+  // el autito en la mano derecha (y la etiquetita DE JUGUETE)
   const toyDraw = (cc) => { if (!opened || lifted <= 0) return; const [hx, hy] = [p.hR[0], p.hR[1]]; cc.save(); cc.translate(hx + 4, hy - 16); cc.scale(1 / S, 1 / S); drawCar(cc, A.toy, -A.toy.sc * 320, 0, {}); if (t >= K_.tiny) miniTag(cc, 18, 4, 0.18 * Math.sin((t - K_.tiny) * 6) * Math.exp(-(t - K_.tiny) * 1.5) + 0.1); cc.restore(); };
   const m0 = c.getTransform();
   npc(c, p, (cc) => { if (t < K_.box) return; cc.save(); cc.setTransform(m0); giftBox(cc, GIFT.x, boxY, 0.75, prog(t, K_.open, K_.open + 0.6), t); cc.restore(); }, (cc, g) => { santaHat(cc, g, t); toyDraw(cc); });
