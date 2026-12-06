@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Gridd — Querido Papá Noel, soy talle… (con voces)</title>
+<!--
+  GRIDD · «QUERIDO PAPÁ NOEL, SOY TALLE…» (versión car spotter) · reel 9:16 para Instagram / TikTok
+  ────────────────────────────────────────────────────────────────────────────────────────
+  · Formato de diciembre «Dear Santa, I'm a size…»: le decís tu talle a Papá Noel y el talle es lo que querés.
+    Pide TURBO, LLANTAS 18, BAJADO… y AUTO (no tiene). Le llega un autito talle 1:64. Último pedido:
+    no perderse ninguna juntada → todas las juntadas están en Gridd.
+  · VERSIÓN CON VOCES: re-temporizada palabra por palabra para dos tomas de ElevenLabs (car spotter desde el
+    segundo 0 y Papá Noel desde el 23,85). Esta página trae efectos y música; las voces se suman con «Sumar audio»
+    (una pista que ya tenga las dos voces, desde el segundo 0) o en el editor de video.
+  · Lienzo 1080×1920, 60 fps, un solo archivo sin dependencias. render(t) es una función pura del tiempo.
+  · Tipografías: Barlow Condensed 600 y 900 (SIL OFL 1.1), incrustadas al final del archivo.
+
+  Controles:  R = replay · Espacio = pausa · ← → = cuadro a cuadro (Shift ×10) · G = zonas seguras
+              B = guion en pantalla · H = ocultar botones · F = pantalla completa
+  Parámetros: ?t=12.5 (arranca pausado en ese segundo) · ?guides=1 · ?hud=1 · ?noui=1
+-->
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+
+<div id="wrap"><div id="box">
+  <canvas id="stage" width="1080" height="1920" role="img"
+          aria-label="Animación de Gridd: un car spotter le pide a Papá Noel su talle (turbo, llantas, bajado, un auto), le llega un autito a escala y su último pedido es no perderse ninguna juntada; cierre con descargá la app."></canvas>
+  <div id="guides" hidden><i class="top"><b>NO SEGURO · 15%</b></i><i class="bot"><b>NO SEGURO · 20%</b></i></div>
+</div></div>
+
+<div id="hud" hidden></div>
+<div id="recdot" hidden>● GRABANDO</div>
+<audio id="bed" preload="auto"></audio>
+<audio id="voz" preload="auto"></audio>
+<input id="vozfile" type="file" accept="audio/*" hidden>
+
+<div id="ui">
+  <button id="replay" type="button" title="Volver a reproducir (R)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13.6 1.8v2.9h-2.9"/></svg>
+    <span id="replaylabel">Replay</span>
+  </button>
+  <button id="rec" type="button" class="ghost" title="Graba el lienzo (y el audio, si hay) a 1080×1920 mientras se reproduce y descarga el archivo">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="currentColor"/></svg>
+    Grabar video
+  </button>
+  <button id="vozbtn" type="button" class="ghost" title="Sumá un audio propio (voz o canción): arranca en el segundo 0, encima de los efectos y la música">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v8M5 5v2M11 5v2M3 8a5 5 0 0 0 10 0M8 13v1.5"/></svg>
+    <span id="vozlabel">Sumar audio</span>
+  </button>
+  <span id="keys">R replay · Espacio pausa · ← → cuadro a cuadro · G zonas seguras · B guion · H ocultar · F pantalla completa</span>
+</div>
+
+<script>
+(() => {
+'use strict';
+/*__JS__*/
+})();
+</script>
+
+<!-- Barlow Condensed (c) 2017 The Barlow Project Authors — SIL Open Font License 1.1 · https://github.com/jpt/barlow -->
+<style id="fonts">
+@font-face { font-family:"Barlow Condensed"; font-weight:600; font-style:normal; font-display:block; src:url(data:font/woff2;base64,__FONT_600__) format("woff2"); }
+@font-face { font-family:"Barlow Condensed"; font-weight:900; font-style:normal; font-display:block; src:url(data:font/woff2;base64,__FONT_900__) format("woff2"); }
+</style>
+</body>
+</html>

@@ -221,7 +221,7 @@ function giftScene(c, t) {
 /* ═══ CAPA 4 · ÚLTIMO PEDIDO ═══ */
 function lastScene(c, t) {
   line(c, t, 'BUENO. ÚLTIMO PEDIDO:', 400, 80, K.k9, K_.last);
-  line(c, t, 'SOY TALLE…', 530, 130, YEL, K_.last + 0.3);
+  line(c, t, 'SOY TALLE…', 530, 130, YEL, K_.last2);
   rack(c);
   const s = tagMotion(t, K_.tag5, DUR + 5);
   if (t >= K_.tag5 - 0.05) drawTag(c, t, s.x, BAR_Y, s.th, { lines: ['NO PERDERME', 'NINGUNA', 'JUNTADA'], fill: YEL, w: 470, h: 500, brand: true });

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Pista de audio de «QUERIDO PAPÁ NOEL, SOY TALLE…»: efectos + Jingle Bells en versión chiptune con cascabeles.
-   python3 sfx_talle.py → vo_talle/sfx.wav · vo_talle/musica.wav · vo_talle/mezcla.wav/.mp3 · out/gridd-papa-noel-efectos-tiempos.txt
+   python3 sfx_talle.py [vo_talle | vo_talle_voces] → <carpeta>/sfx.wav · musica.wav · mezcla.wav/.mp3 · out/…-efectos-tiempos.txt
+   Con voces (X.VOICE no vacío): la música baja 11 dB mientras hablan y la pista queda a niveles pensados para ir
+   DEBAJO de las voces de ElevenLabs al 100 % (no se normaliza a -14 LUFS).
    Todo sintetizado (osciladores y ruido filtrado). La melodía de Jingle Bells (J. L. Pierpont, 1857) es de dominio público;
    el arreglo y la interpretación son originales."""
 import json, pathlib, subprocess, sys
@@ -9,10 +11,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from synth import *
 
 root = pathlib.Path(__file__).resolve().parent.parent
-vo = root / 'vo_talle'; vo.mkdir(exist_ok=True); (root / 'out').mkdir(exist_ok=True)
+vo = root / (sys.argv[1] if len(sys.argv) > 1 else 'vo_talle'); vo.mkdir(exist_ok=True); (root / 'out').mkdir(exist_ok=True)
 ev = json.loads((vo / 'eventos.json').read_text())
 T, X, DUR = ev['T'], ev['X'], ev['DUR']
 K, TE = X['K_'], X['TE']
+VOICE = X.get('VOICE', []); VOZ = len(VOICE) > 0
+NAME = 'gridd-papa-noel-voces' if VOZ else 'gridd-papa-noel'
 N = int((DUR + 0.6) * SR)
 fx = np.zeros((N, 2)); CUES = []
 
@@ -83,8 +87,8 @@ put(air_down(), K['low'], -11, 0, 'BAJADO: «psssht» de suspensión (se baja é
 put(boing(0.4, 220, 520), T['t4'] - 0.22, -17, 0, 'vuelve a subir')
 put(whistle_fall(0.34), K['auto'], -14, 0, 'cae la etiqueta pesada (silbido)')
 put(bar_clank(), K['auto'] + 0.34, -6, 0, 'GOLPE: AUTO. (se comba el perchero)')
-put(bwomp(0.34), K['noCar'], -14, 0, '«bwomp»: (TODAVÍA NO TENGO)')
-put(crickets(1.2), K['noCar'] + 0.35, -24, 0.4, 'grillos')
+put(bwomp(0.34), K['noCar'] + (1.15 if VOZ else 0), -14, 0, '«bwomp»: (TODAVÍA NO TENGO)')
+if not VOZ: put(crickets(1.2), K['noCar'] + 0.35, -24, 0.4, 'grillos')
 
 # ══ 25 DE DICIEMBRE · EL REGALO ═════════════════════════════════════════════════════════
 for k, w in enumerate(X['wipes']): put(sweep(0.4, 350, 5200, 2.2), w - 0.14, -17, 0, 'whoosh: banda amarilla' if k == 0 else None)
@@ -95,10 +99,11 @@ put(plastic_thunk(), K['land'], -12, 0, 'el regalo cae en las manos')
 put(blip(800, 1300, 0.08), K['land'] + 0.06, -20, 0.3)
 put(rip(0.3), K['open'] - 0.05, -14, 0, 'rompe el papel')
 put(boing(0.35, 300, 700), K['open'] + 0.05, -18, 0.3, 'salta la tapa')
-put(choir(1.1), K['open'] + 0.08, -15, 0, '«aaah» mágico (rayos de luz)')
+put(choir(0.8 if VOZ else 1.1), K['open'] + 0.08, -15, 0, '«aaah» mágico (rayos de luz)')
 put(sparkles(0.5, 9), K['lift'], -20, 0.3)
-put(toy_horn(), K['tiny'], -13, 0.35, '«mip mip»: es un autito talle 1:64')
-put(sad_trombone(), K['tiny'] + 0.45, -16, 0, 'trombón triste')
+put(toy_horn(), K['tiny'] - (0.22 if VOZ else 0), -13, 0.35, '«mip mip»: es un autito talle 1:64')
+if VOZ: put(bwomp(0.34), K['zoomOut'] - 0.48, -15, 0, '«bwomp» (después de «talle uno sesenta y cuatro»)')
+else: put(sad_trombone(), K['tiny'] + 0.45, -16, 0, 'trombón triste')
 put(bed(1.3, 300, 1300, depth=0.5, howl=0.3)[:, 0] * 0.5, K['tiny'] + 0.3, -26, 0, 'viento (silencio incómodo)')
 
 # ══ ÚLTIMO PEDIDO ══════════════════════════════════════════════════════════════════════
@@ -112,8 +117,9 @@ put(sparkles(0.5, 8), K['tag5'] + 0.55, -20, 0)
 put(thud(0.3, 160, 55, 0.25), TE['a'], -13, 0, '«ESA ES FÁCIL:»')
 put(thud(0.35, 140, 52, 0.25), TE['tB'], -12, 0, 'cae la barra del logo')
 put(sweep(0.32, 500, 3600), TE['t0'] - 0.1, -16, 0, 'salen las letras GR|DD')
-put(boom808(1.4, 110, 42), TE['t0'] + 0.2, -10, 0, 'las letras se asientan')
-put(stamp(), TE['tC'], -12, 0, 'placa DESCARGÁ LA APP')
+put(boom808(1.4, 110, 42), TE['t0'] + 0.2, -16 if VOZ else -10, 0, 'las letras se asientan')
+put(stamp(), TE['tC'], -16 if VOZ else -12, 0, 'placa DESCARGÁ LA APP')
+if TE.get('jo'): put(jingle(40), TE['jo'], -17, 0.3, 'cascabeles: ¡JO, JO, JO!')
 put(ticks(9, 0.3, 3000), TE['tU'], -24, 0, 'tecleo: gridd.app')
 for k in range(3): put(jingle(30 + k), TE['t0'] + 0.25 + k * 0.25, -18, -0.3 + 0.3 * k)
 
@@ -162,23 +168,41 @@ for nm in ['C4', 'E4', 'G4', 'C5', 'E5']: fin += lp(square(2 * np.pi * NOTE(nm) 
 fin += 1.2 * thud(3.2, 140, 45, 0.3, 0.3)
 put(nr(fade(fin, 0.002, 0.4)), TE['t0'] + 0.2, -6, 0, 'acorde final', buf=mus)
 
-# ══ MEZCLA (sin voz: -14 LUFS, pico -1 dBTP) ══════════════════════════════════════════════
+# ══ MEZCLA ══════════════════════════════════════════════════════════════════════════════
 def write(path, y): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f64le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', str(path)], input=np.ascontiguousarray(y).tobytes(), check=True)
 def softclip(y, lim): return np.where(np.abs(y) > lim * 0.75, np.sign(y) * (lim * 0.75 + lim * 0.25 * np.tanh((np.abs(y) - lim * 0.75) / (lim * 0.25))), y)
-env = np.abs(fx).max(axis=1); hop = 480; blk = np.array([env[i:i + hop].max() for i in range(0, N, hop)]); e = 0.0; ed = np.empty(len(blk))
-for i, b in enumerate(blk): e = b + (e - b) * (0.5 if b > e else 0.93); ed[i] = e
-duck = np.repeat(10 ** (-7 * np.clip(ed / 0.25, 0, 1) / 20), hop)[:N]              # la música baja bajo los golpes
-MUS = 10 ** (-17 / 20)
-out = fx + MUS * mus * duck[:, None]
-out[:n_(0.02)] *= np.linspace(0, 1, n_(0.02))[:, None]; out[-n_(0.4):] *= np.linspace(1, 0, n_(0.4))[:, None]
-crudo = vo / 'mezcla_cruda.wav'; write(crudo, softclip(out, 10 ** (-0.5 / 20)))
 lufs = lambda f: float([l for l in subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(f), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.splitlines() if l.strip().startswith('I:')][-1].split()[1])
-l0 = lufs(crudo); g_db = max(-12.0, min(12.0, -14.0 - l0))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(crudo), '-af', f'volume={g_db:.2f}dB,alimiter=limit=0.891:attack=3:release=60:level=false', '-c:a', 'pcm_s16le', str(vo / 'mezcla.wav')], check=True)
+hop = 480; nb = int(np.ceil(N / hop)); tb = np.arange(nb) * hop / SR
+env = np.abs(fx).max(axis=1); blk = np.array([env[i:i + hop].max() for i in range(0, N, hop)]); e = 0.0; ed = np.empty(len(blk))
+for i, b in enumerate(blk): e = b + (e - b) * (0.5 if b > e else 0.93); ed[i] = e
+def smooth_gain(target_db, att=0.04, rel=0.25):
+    g = np.empty(len(target_db)); e = target_db[0]
+    for i, v in enumerate(target_db): k = np.exp(-hop / SR / (att if v < e else rel)); e = v + (e - v) * k; g[i] = e
+    return np.repeat(10 ** (g / 20), hop)[:N]
+if VOZ:
+    talk = np.zeros(nb, bool)
+    for a, b in VOICE: talk |= (tb >= a - 0.06) & (tb <= b + 0.12)
+    duck = smooth_gain(np.where(talk, -11.0, 0.0) - 4 * np.clip(ed / 0.25, 0, 1))
+    fxd = smooth_gain(np.where(talk, -3.0, 0.0))
+    MUS = 10 ** (-22 / 20) / np.sqrt((loopS ** 2).mean()); FXG = 10 ** (-6 / 20) / np.abs(fx).max()
+    fx = fx * FXG * fxd[:, None]; mm = MUS * mus * duck[:, None]
+    out = fx + mm
+    out[:n_(0.02)] *= np.linspace(0, 1, n_(0.02))[:, None]; out[-n_(0.4):] *= np.linspace(1, 0, n_(0.4))[:, None]
+    crudo = vo / 'mezcla_cruda.wav'; write(crudo, softclip(out, 10 ** (-0.5 / 20)))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(crudo), '-af', 'alimiter=limit=0.891:attack=3:release=60:level=false', '-c:a', 'pcm_s16le', str(vo / 'mezcla.wav')], check=True)
+    write(vo / 'sfx.wav', softclip(fx, 10 ** (-1 / 20))); write(vo / 'musica.wav', softclip(mm, 10 ** (-1 / 20)))
+else:
+    duck = np.repeat(10 ** (-7 * np.clip(ed / 0.25, 0, 1) / 20), hop)[:N]          # la música baja bajo los golpes
+    MUS = 10 ** (-17 / 20)
+    out = fx + MUS * mus * duck[:, None]
+    out[:n_(0.02)] *= np.linspace(0, 1, n_(0.02))[:, None]; out[-n_(0.4):] *= np.linspace(1, 0, n_(0.4))[:, None]
+    crudo = vo / 'mezcla_cruda.wav'; write(crudo, softclip(out, 10 ** (-0.5 / 20)))
+    l0 = lufs(crudo); g_db = max(-12.0, min(12.0, -14.0 - l0))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(crudo), '-af', f'volume={g_db:.2f}dB,alimiter=limit=0.891:attack=3:release=60:level=false', '-c:a', 'pcm_s16le', str(vo / 'mezcla.wav')], check=True)
+    g = 10 ** (g_db / 20)                                # la pista «solo efectos» con la misma ganancia (para sumarle un audio de Instagram)
+    write(vo / 'sfx.wav', softclip(fx * g, 10 ** (-1 / 20))); write(vo / 'musica.wav', softclip(MUS * mus * duck[:, None] * g, 10 ** (-1 / 20)))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(vo / 'mezcla.wav'), '-c:a', 'libmp3lame', '-b:a', '160k', str(vo / 'mezcla.mp3')], check=True)
-g = 10 ** (g_db / 20)                                    # la pista «solo efectos» con la misma ganancia (para sumarle un audio de Instagram)
-write(vo / 'sfx.wav', softclip(fx * g, 10 ** (-1 / 20))); write(vo / 'musica.wav', softclip(MUS * mus * duck[:, None] * g, 10 ** (-1 / 20)))
 CUES.sort()
 mmss = lambda t: '%d:%05.2f' % (int(t // 60), t % 60)
-(root / 'out' / 'gridd-papa-noel-efectos-tiempos.txt').write_text('GRIDD · «QUERIDO PAPÁ NOEL, SOY TALLE…» · dónde va cada efecto (min:seg desde el inicio del video)\n' + '─' * 96 + '\n' + '\n'.join('%s   %s' % (mmss(t), n) for t, n in CUES) + '\n', encoding='utf-8')
-print('eventos: %d · mezcla: %.1f LUFS → %.1f LUFS (ganancia %+.1f dB)' % (len(CUES), l0, lufs(vo / 'mezcla.wav'), g_db))
+(root / 'out' / (NAME + '-efectos-tiempos.txt')).write_text('GRIDD · «QUERIDO PAPÁ NOEL, SOY TALLE…»' + (' (con voces)' if VOZ else '') + ' · dónde va cada efecto (min:seg desde el inicio del video)\n' + '─' * 96 + '\n' + '\n'.join('%s   %s' % (mmss(t), n) for t, n in CUES) + '\n', encoding='utf-8')
+print('eventos: %d · pista: %.1f LUFS%s' % (len(CUES), lufs(vo / 'mezcla.wav'), ' (sin voces; va debajo de ellas)' if VOZ else ''))

@@ -36,7 +36,7 @@ function buildCam() {                                 // la grilla sube despacio
   const e = TE(); shake(e.t0, 7); shake(e.tC, 5);
 }
 /* Momentos internos, para sincronizar el audio (tools/export_events.js los guarda en vo_talle/eventos.json) */
-function soundCues() { return { K_, TE: TE(), TAGS: TAGS.map(g => [g.tIn, g.tOut]), wipes: [...LAYERS.filter(L => L.a > 0).map(L => L.a), T.fin] }; }
+function soundCues() { return { K_, TE: TE(), VOICE, TAGS: TAGS.map(g => [g.tIn, g.tOut]), wipes: [...LAYERS.filter(L => L.a > 0).map(L => L.a), T.fin] }; }
 
 /* ══════════════════════════════════════════════════════════════════════════════════════
    INICIO
@@ -61,14 +61,16 @@ let peekTimer = 0, recorder = null, vozTimer = 0;
 const PTR = { x: 0, y: 0, x0: 0, y0: 0, quiet: 0 };          // puntero: para que un temblor del mouse no destape los botones al grabar
 
 const VOZ_SRC = '/*__VOZ__*/';                               // efectos + música (sin voz)
-const TRK = [];                                              // pistas cargadas: { el, src }
+const TRK = [];                                              // pistas cargadas: { el, on, off } (off = segundo del video en que arranca)
+const OFFS = typeof SANTA0 !== 'undefined' ? [0, SANTA0] : [0, 0];   // «Sumar audio» con dos archivos: el más largo en 0, el más corto acá
 const hasAudio = () => TRK.some(k => k.on);
 function vozPlay(from, delay = 0) {
   clearTimeout(vozTimer); if (!hasAudio()) return;
   for (const k of TRK) if (k.on) k.el.pause();
-  vozTimer = setTimeout(() => { for (const k of TRK) if (k.on) { try { k.el.currentTime = Math.max(0, from); const pr = k.el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }, delay * 1000);
+  const go = k => { try { const pr = k.el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} };
+  vozTimer = setTimeout(() => { for (const k of TRK) if (k.on) { const s0 = from - (k.off || 0); try { k.el.currentTime = Math.max(0, s0); } catch (e) {} if (s0 >= 0) go(k); else k.wait = setTimeout(() => go(k), -s0 * 1000); } }, delay * 1000);
 }
-function vozStop() { clearTimeout(vozTimer); for (const k of TRK) if (k.on) k.el.pause(); }
+function vozStop() { clearTimeout(vozTimer); for (const k of TRK) { clearTimeout(k.wait); if (k.on) k.el.pause(); } }
 
 function setPlaying(v) { P.playing = v; document.body.classList.toggle('playing', v); }
 function play(from = 0, preroll = 0.35) {                   // preroll: un instante de negro para arrancar la grabación limpio
@@ -83,7 +85,7 @@ function pause() {
   else if (!P.ended) { P.start = performance.now() - P.t * 1000; setPlaying(true); vozPlay(P.t); }
   else play();
 }
-function seek(t) { setPlaying(false); vozStop(); P.ended = false; P.poster = false; P.t = clamp(t, 0, DUR); for (const k of TRK) if (k.on) { try { k.el.currentTime = P.t; } catch (e) {} } render(P.t); hud(); }
+function seek(t) { setPlaying(false); vozStop(); P.ended = false; P.poster = false; P.t = clamp(t, 0, DUR); for (const k of TRK) if (k.on) { try { k.el.currentTime = Math.max(0, P.t - (k.off || 0)); } catch (e) {} } render(P.t); hud(); }
 function hud() {                                             // tecla B: en qué tarjeta estamos y qué dice el locutor
   if (!P.hud) return;
   const t = P.t; let sg = SEGS[0][0]; for (const s of SEGS) if (t >= T[s[0]]) sg = s[0];
@@ -95,7 +97,7 @@ let lastKey = '';
 function loop(now) {
   if (P.playing) {
     P.t = Math.max(0, (now - P.start) / 1000);
-    for (const k of TRK) if (k.on && !k.el.paused && Math.abs(k.el.currentTime - P.t) > 0.12 && P.t > 0.3 && P.t < k.el.duration - 0.1) { try { k.el.currentTime = P.t; } catch (e) {} }   // si una pista se corre, se reengancha
+    for (const k of TRK) { const lt = P.t - (k.off || 0); if (k.on && !k.el.paused && Math.abs(k.el.currentTime - lt) > 0.12 && lt > 0.3 && lt < k.el.duration - 0.1) { try { k.el.currentTime = lt; } catch (e) {} } }   // si una pista se corre, se reengancha
     if (P.t >= DUR) { P.t = DUR; P.ended = true; setPlaying(false); vozStop(); if (recorder) setTimeout(() => recorder && recorder.state === 'recording' && recorder.stop(), 350); }
   }
   const gt = P.playing || P.ended ? now / 1000 : P.t;          // el grano sigue vivo sobre el último frame
@@ -110,7 +112,7 @@ function audioTracks() {
   if (!hasAudio()) return [];
   try {
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); acDest = ac.createMediaStreamDestination(); }
-    for (const k of TRK) if (k.on && !k.node) { k.node = ac.createMediaElementSource(k.el); k.node.connect(acDest); k.node.connect(ac.destination); }
+    for (const k of TRK) if (k.on && !k.el._node) { k.el._node = ac.createMediaElementSource(k.el); k.el._node.connect(acDest); k.el._node.connect(ac.destination); }
     if (ac.state === 'suspended') ac.resume();
     return acDest.stream.getAudioTracks();
   } catch (e) { return []; }
@@ -140,10 +142,14 @@ function boot() {
   $('rec').addEventListener('click', record);
   if (!cv.captureStream || !window.MediaRecorder) $('rec').hidden = true;
   $('vozbtn').addEventListener('click', () => $('vozfile').click());
-  $('vozfile').addEventListener('change', e => {              // la voz del locutor (toma A): arranca en el segundo 0, sobre los efectos
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    if (voz.el.src && voz.el.src.startsWith('blob:')) URL.revokeObjectURL(voz.el.src);
-    voz.el.src = URL.createObjectURL(f); voz.on = true; $('vozlabel').textContent = f.name.length > 22 ? f.name.slice(0, 20) + '…' : f.name; play();
+  $('vozfile').multiple = true;
+  $('vozfile').addEventListener('change', async e => {        // audio propio (voz o canción). Con dos archivos: el más largo arranca en 0 y el más corto en OFFS[1]
+    const fs = [...(e.target.files || [])].slice(0, 2); if (!fs.length) return;
+    for (const k of TRK.splice(1)) { k.el.pause(); if (k.el.src.startsWith('blob:')) URL.revokeObjectURL(k.el.src); }
+    const els = await Promise.all(fs.map(f => new Promise(r => { const el = fs.length > 1 ? new Audio() : $('voz'); el.preload = 'auto'; el.src = URL.createObjectURL(f);
+      el.onloadedmetadata = () => r({ el, f, d: el.duration || 0 }); el.onerror = () => r({ el, f, d: 0 }); })));
+    els.sort((a, b) => b.d - a.d).forEach((x, i) => TRK.push({ el: x.el, on: true, off: OFFS[i] || 0 }));
+    const nm = fs.length > 1 ? fs.length + ' audios' : fs[0].name; $('vozlabel').textContent = nm.length > 22 ? nm.slice(0, 20) + '…' : nm; play();
   });
   const peek = () => { document.body.classList.add('peek'); clearTimeout(peekTimer); peekTimer = setTimeout(() => document.body.classList.remove('peek'), 1400); };
   addEventListener('mousemove', e => {
@@ -166,7 +172,7 @@ function boot() {
   if (qs.has('guides')) $('guides').hidden = false;
   if (qs.has('hud')) { P.hud = true; $('hud').hidden = false; }
   if (qs.has('noui')) document.body.classList.add('noui');
-  window.GRIDD = { ready: true, seek, play, pause, render, T, D, VO, DUR, FPS, X: soundCues() };
+  window.GRIDD = { ready: true, seek, play, pause, render, T, D, VO, DUR, FPS, X: soundCues(), trk: () => TRK.map(k => ({ on: k.on, off: k.off || 0, t: +k.el.currentTime.toFixed(2), paused: k.el.paused, d: +(k.el.duration || 0).toFixed(2) })) };
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (qs.has('t')) seek(parseFloat(qs.get('t')) || 0);
   else if (calm) { seek(DUR); P.ended = true; }

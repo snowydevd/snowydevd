@@ -3,6 +3,7 @@ vo/
 vo_meme/
 vo_res/
 vo_talle/
+vo_talle_voces/
 *.mp4
 *.wav
 *.mp3

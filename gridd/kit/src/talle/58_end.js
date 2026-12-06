@@ -3,16 +3,16 @@
    ══════════════════════════════════════════════════════════════════════════════════════ */
 const CTA = { y: 1142, h: 116, size: 90, txt: 'DESCARGÁ LA APP' }, URLT = 'gridd.app';
 let WM = null;
-const TE = () => ({ a: T.fin + 0.18, small: T.fin + 0.85, tB: T.fin + 1.4, t0: T.fin + 1.75, tC: T.fin + 2.3, tU: T.fin + 2.85 });   // [SFX]
 function endCard(c, t) {
   const e = TE(), g = WM, base = 1082;
+  if (e.jo) line(c, t, '¡JO, JO, JO!', 470, 76, K.k8, e.jo);
   line(c, t, 'ESA ES FÁCIL:', 620, 150, YEL, e.a);
   // «TODAS LAS JUNTADAS ESTÁN EN» (palabra por palabra)
   if (t >= e.small - 0.1) {
     const sl = 'TODAS LAS JUNTADAS ESTÁN EN', words = sl.split(' ');
     c.font = FU(44); c.fillStyle = K.k8; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     const tr = 4, full = tw(sl, c.font) + tr * (sl.length - 1); let x = 540 - full / 2;
-    words.forEach((w, i) => { const p = E.outCubic(prog(t, e.small + i * 0.09, e.small + i * 0.09 + 0.18)); const a0 = c.globalAlpha; c.globalAlpha = a0 * p; x = tracked(c, w + ' ', x, 780 + (1 - p) * 16, tr) + x; c.globalAlpha = a0; });
+    words.forEach((w, i) => { const tw0 = e.words ? e.words[i] - 0.05 : e.small + i * 0.09, p = E.outCubic(prog(t, tw0, tw0 + 0.18)); const a0 = c.globalAlpha; c.globalAlpha = a0 * p; x = tracked(c, w + ' ', x, 780 + (1 - p) * 16, tr) + x; c.globalAlpha = a0; });
   }
   // GR|DD: primero la barra, después las letras salen de atrás  [SFX] barra · letras
   const { tB, t0, tC, tU } = e;
