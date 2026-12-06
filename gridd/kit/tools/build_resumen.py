@@ -15,7 +15,8 @@ vd = root / 'vo_res' / 'durations.json'
 if vd.exists():
     d = json.loads(vd.read_text())
     html = html.replace('/*__VO_DUR__*/', 'Object.entries(' + json.dumps(d, ensure_ascii=False) + ').forEach(([k, v]) => { if (VO[k]) Object.assign(VO[k], typeof v === "number" ? { d: v } : v); });')
-aud = root / 'vo_res' / 'mezcla.mp3'
+aud = root / 'vo_res' / 'final.mp3'                       # con las voces ya mezcladas (tools/mezcla_voces.py), si existe
+if not aud.exists(): aud = root / 'vo_res' / 'mezcla.mp3'
 if aud.exists() and '--noaudio' not in sys.argv:
     html = html.replace('/*__VOZ__*/', 'data:audio/mpeg;base64,' + base64.b64encode(aud.read_bytes()).decode())
 fdir = root / 'fonts'
